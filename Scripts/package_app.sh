@@ -202,9 +202,11 @@ for ARCH in "${ARCH_LIST[@]}"; do
   stage_build_products "$ARCH"
 done
 
-APP_FINAL="$ROOT/CodexBar.app"
-APP_STAGE="$ROOT/.build/package/CodexBar.app"
-rm -rf "$APP_STAGE"
+APP_OUTPUT_DIR="${CODEXBAR_PACKAGE_OUTPUT_DIR:-$ROOT}"
+mkdir -p "$APP_OUTPUT_DIR"
+APP_FINAL="$APP_OUTPUT_DIR/CodexBar.app"
+PACKAGE_STAGE_ROOT=$(mktemp -d "${TMPDIR:-/tmp}/codexbar-package.XXXXXX")
+APP_STAGE="$PACKAGE_STAGE_ROOT/CodexBar.app"
 APP="$APP_STAGE"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" "$APP/Contents/Frameworks"
 mkdir -p "$APP/Contents/Helpers" "$APP/Contents/PlugIns"
@@ -535,6 +537,10 @@ function resign() { codesign "${CODESIGN_ARGS[@]}" "$1"; }
 # Validate Sparkle's nested layout before signing so framework layout drift fails clearly.
 SPARKLE_SIGNING_TARGETS=$(codexbar_sparkle_signing_targets "$SPARKLE")
 while IFS= read -r SPARKLE_TARGET; do
+  # File-provider-backed workspaces can attach Finder metadata while earlier
+  # targets are signed. Sanitize the full framework because codesign also
+  # rejects metadata on an executable's enclosing bundle.
+  xattr -cr "$SPARKLE"
   resign "$SPARKLE_TARGET"
 done <<<"$SPARKLE_SIGNING_TARGETS"
 
@@ -614,12 +620,16 @@ if [[ "$EMBED_PROVISIONING_PROFILE" == "1" ]]; then
 fi
 
 # Finally sign the app bundle itself
+# Nested signing can cause file providers to reattach Finder metadata to the
+# enclosing app, so clear it again immediately before sealing the bundle.
+xattr -cr "$APP"
 codesign "${CODESIGN_ARGS[@]}" \
   --entitlements "$APP_ENTITLEMENTS" \
   "$APP"
 
 rm -rf "$APP_FINAL"
 mv "$APP" "$APP_FINAL"
+rmdir "$PACKAGE_STAGE_ROOT" 2>/dev/null || true
 APP="$APP_FINAL"
 verify_packaged_app_integrity "$APP"
 # Release gate for the 0.48.0 crash class (#2738): launch the packaged binary
