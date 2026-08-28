@@ -266,6 +266,7 @@ public struct AccountSnapshotSyncPayload: Codable, Sendable {
 
 public struct SyncedPreferences: Codable, Sendable {
     public var statusChecksEnabled: Bool
+    public var resetAnnouncementTrackingEnabled: Bool?
     public var sessionQuotaNotificationsEnabled: Bool
     public var quotaWarningNotificationsEnabled: Bool
     public var predictivePaceWarningNotificationsEnabled: Bool
@@ -299,6 +300,7 @@ public struct SyncedPreferences: Codable, Sendable {
 
     public init(
         statusChecksEnabled: Bool,
+        resetAnnouncementTrackingEnabled: Bool? = nil,
         sessionQuotaNotificationsEnabled: Bool,
         quotaWarningNotificationsEnabled: Bool,
         predictivePaceWarningNotificationsEnabled: Bool,
@@ -331,6 +333,7 @@ public struct SyncedPreferences: Codable, Sendable {
         refreshAllProvidersOnMenuOpen: Bool)
     {
         self.statusChecksEnabled = statusChecksEnabled
+        self.resetAnnouncementTrackingEnabled = resetAnnouncementTrackingEnabled
         self.sessionQuotaNotificationsEnabled = sessionQuotaNotificationsEnabled
         self.quotaWarningNotificationsEnabled = quotaWarningNotificationsEnabled
         self.predictivePaceWarningNotificationsEnabled = predictivePaceWarningNotificationsEnabled

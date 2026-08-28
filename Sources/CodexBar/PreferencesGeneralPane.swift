@@ -200,6 +200,12 @@ struct GeneralPane: View {
                         L("check_provider_status_title"),
                         subtitle: L("check_provider_status_subtitle"))
                 }
+                Toggle(isOn: self.$settings.resetAnnouncementTrackingEnabled) {
+                    SettingsRowLabel(
+                        L("Track reset announcements"),
+                        subtitle: L(
+                            "Check community trackers for global Codex and Claude usage-limit announcements."))
+                }
             } header: {
                 Text(L("section_refreshing"))
             } footer: {

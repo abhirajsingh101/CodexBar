@@ -11,6 +11,7 @@ extension SettingsStore {
         _ = self.debugDisableKeychainAccess
         _ = self.debugKeepCLISessionsAlive
         _ = self.statusChecksEnabled
+        _ = self.resetAnnouncementTrackingEnabled
         _ = self.sessionQuotaNotificationsEnabled
         _ = self.quotaWarningNotificationsEnabled
         _ = self.predictivePaceWarningNotificationsEnabled

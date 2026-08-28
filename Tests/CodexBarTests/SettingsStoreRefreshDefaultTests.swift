@@ -43,6 +43,20 @@ struct SettingsStoreRefreshDefaultTests {
     }
 
     @Test
+    func `reset announcement tracking defaults on and persists explicit opt out`() throws {
+        let suite = "SettingsStoreRefreshDefaultTests-reset-announcements"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defaults.removePersistentDomain(forName: suite)
+        let store = self.makeStore(
+            defaults: defaults,
+            configStore: testConfigStore(suiteName: suite))
+
+        #expect(store.resetAnnouncementTrackingEnabled)
+        store.resetAnnouncementTrackingEnabled = false
+        #expect(defaults.object(forKey: "resetAnnouncementTrackingEnabled") as? Bool == false)
+    }
+
+    @Test
     func `unrecognized refresh frequency keeps the legacy fallback`() throws {
         let suite = "SettingsStoreRefreshDefaultTests-invalid"
         let defaults = try #require(UserDefaults(suiteName: suite))

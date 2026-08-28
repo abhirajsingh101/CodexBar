@@ -295,7 +295,7 @@ git commit -m "feat: cache reset announcements"
 - Produces: optional `SyncedPreferences.resetAnnouncementTrackingEnabled: Bool?` for older-client compatibility.
 - Consumes: existing background-work revision and settings sync machinery.
 
-- [ ] **Step 1: Write failing preference behavior tests**
+- [x] **Step 1: Write failing preference behavior tests**
 
 Add these assertions using isolated `UserDefaults` suites:
 
@@ -311,7 +311,7 @@ Add these assertions using isolated `UserDefaults` suites:
 
 Extend sync tests so a remote `false` applies locally, while a JSON payload with the field removed decodes `nil` and leaves the local value unchanged.
 
-- [ ] **Step 2: Run settings tests and verify RED**
+- [x] **Step 2: Run settings tests and verify RED**
 
 Run:
 
@@ -321,7 +321,7 @@ swift test --filter 'SettingsStoreRefreshDefaultTests|CloudSyncSettingsTests'
 
 Expected: compilation fails on the missing preference.
 
-- [ ] **Step 3: Implement state, persistence, observation, sync, and UI**
+- [x] **Step 3: Implement state, persistence, observation, sync, and UI**
 
 Add `resetAnnouncementTrackingEnabled` beside `statusChecksEnabled` in `SettingsDefaultsState`. Load it with:
 
@@ -341,7 +341,7 @@ Toggle(isOn: self.$settings.resetAnnouncementTrackingEnabled) {
 }
 ```
 
-- [ ] **Step 4: Run settings tests and verify GREEN**
+- [x] **Step 4: Run settings tests and verify GREEN**
 
 Run:
 
@@ -351,7 +351,7 @@ swift test --filter 'SettingsStoreRefreshDefaultTests|CloudSyncSettingsTests'
 
 Expected: both suites pass, including legacy payload decode.
 
-- [ ] **Step 5: Commit the setting**
+- [x] **Step 5: Commit the setting**
 
 ```bash
 git add Sources/CodexBar/SettingsStoreState.swift Sources/CodexBar/SettingsStore.swift Sources/CodexBar/SettingsStore+Defaults.swift Sources/CodexBar/SettingsStore+MenuObservation.swift Sources/CodexBar/SettingsStore+Sync.swift Sources/CodexBarCore/Sync/SyncModels.swift Sources/CodexBar/PreferencesGeneralPane.swift Tests/CodexBarTests/SettingsStoreRefreshDefaultTests.swift Tests/CodexBarTests/CloudSyncSettingsTests.swift

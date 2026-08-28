@@ -450,6 +450,7 @@ final class SettingsStore {
 extension SettingsStore {
     private struct NotificationDefaults {
         let statusChecksEnabled: Bool
+        let resetAnnouncementTrackingEnabled: Bool
         let sessionQuotaNotificationsEnabled: Bool
         let predictivePaceWarningNotificationsEnabled: Bool
     }
@@ -655,6 +656,7 @@ extension SettingsStore {
             debugLoadingPatternRaw: debugLoadingPatternRaw,
             debugKeepCLISessionsAlive: debugKeepCLISessionsAlive,
             statusChecksEnabled: notificationDefaults.statusChecksEnabled,
+            resetAnnouncementTrackingEnabled: notificationDefaults.resetAnnouncementTrackingEnabled,
             sessionQuotaNotificationsEnabled: notificationDefaults.sessionQuotaNotificationsEnabled,
             quotaWarningNotificationsEnabled: quotaWarnings.notificationsEnabled,
             predictivePaceWarningNotificationsEnabled: notificationDefaults.predictivePaceWarningNotificationsEnabled,
@@ -790,6 +792,8 @@ extension SettingsStore {
     private static func loadNotificationDefaults(userDefaults: UserDefaults) -> NotificationDefaults {
         NotificationDefaults(
             statusChecksEnabled: userDefaults.object(forKey: "statusChecksEnabled") as? Bool ?? true,
+            resetAnnouncementTrackingEnabled: userDefaults.object(
+                forKey: "resetAnnouncementTrackingEnabled") as? Bool ?? true,
             sessionQuotaNotificationsEnabled: self.loadSessionQuotaNotificationsDefault(userDefaults: userDefaults),
             predictivePaceWarningNotificationsEnabled: userDefaults.object(
                 forKey: "predictivePaceWarningNotificationsEnabled") as? Bool ?? false)

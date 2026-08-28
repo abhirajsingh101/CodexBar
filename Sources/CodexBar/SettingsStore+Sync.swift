@@ -45,6 +45,7 @@ extension SettingsStore {
     var syncedPreferences: SyncedPreferences {
         SyncedPreferences(
             statusChecksEnabled: self.statusChecksEnabled,
+            resetAnnouncementTrackingEnabled: self.resetAnnouncementTrackingEnabled,
             sessionQuotaNotificationsEnabled: self.sessionQuotaNotificationsEnabled,
             quotaWarningNotificationsEnabled: self.quotaWarningNotificationsEnabled,
             predictivePaceWarningNotificationsEnabled: self.predictivePaceWarningNotificationsEnabled,
@@ -79,6 +80,9 @@ extension SettingsStore {
 
     func applySyncedPreferences(_ preferences: SyncedPreferences) {
         self.statusChecksEnabled = preferences.statusChecksEnabled
+        if let enabled = preferences.resetAnnouncementTrackingEnabled {
+            self.resetAnnouncementTrackingEnabled = enabled
+        }
         self.sessionQuotaNotificationsEnabled = preferences.sessionQuotaNotificationsEnabled
         self.quotaWarningNotificationsEnabled = preferences.quotaWarningNotificationsEnabled
         self.predictivePaceWarningNotificationsEnabled = preferences.predictivePaceWarningNotificationsEnabled

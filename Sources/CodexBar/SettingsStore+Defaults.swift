@@ -140,6 +140,16 @@ extension SettingsStore {
         }
     }
 
+    var resetAnnouncementTrackingEnabled: Bool {
+        get { self.defaultsState.resetAnnouncementTrackingEnabled }
+        set {
+            guard newValue != self.defaultsState.resetAnnouncementTrackingEnabled else { return }
+            self.defaultsState.resetAnnouncementTrackingEnabled = newValue
+            self.userDefaults.set(newValue, forKey: "resetAnnouncementTrackingEnabled")
+            self.noteBackgroundWorkSettingsChanged()
+        }
+    }
+
     var sessionQuotaNotificationsEnabled: Bool {
         get { self.defaultsState.sessionQuotaNotificationsEnabled }
         set {

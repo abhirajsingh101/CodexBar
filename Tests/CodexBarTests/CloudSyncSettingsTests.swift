@@ -32,6 +32,7 @@ struct CloudSyncSettingsTests {
         store.iCloudSyncEnabled = true
         var remote = store.syncedPreferences
         remote.statusChecksEnabled = false
+        remote.resetAnnouncementTrackingEnabled = false
         remote.usageBarsShowUsed = true
         remote.costUsageEnabled = true
         remote.preferredCurrencyCode = "EUR"
@@ -41,6 +42,7 @@ struct CloudSyncSettingsTests {
         store.applySyncedPreferences(remote)
 
         #expect(!store.statusChecksEnabled)
+        #expect(!store.resetAnnouncementTrackingEnabled)
         #expect(store.usageBarsShowUsed)
         #expect(store.costUsageEnabled)
         #expect(store.preferredCurrencyCode == "EUR")
@@ -85,6 +87,25 @@ struct CloudSyncSettingsTests {
         fixture.store.paceVisible = false
         fixture.store.applySyncedPreferences(decoded.preferences)
         #expect(fixture.store.paceVisible == false)
+    }
+
+    @Test
+    func `legacy synced preferences without reset tracking leave the local value unchanged`() throws {
+        let fixture = try self.makeFixture("legacy-reset-announcement-tracking")
+        let payload = PreferencesSyncPayload(preferences: fixture.store.syncedPreferences)
+        let encoded = try CanonicalSyncJSON.encode(payload)
+        var object = try #require(JSONSerialization.jsonObject(with: encoded) as? [String: Any])
+        var preferences = try #require(object["preferences"] as? [String: Any])
+        preferences.removeValue(forKey: "resetAnnouncementTrackingEnabled")
+        object["preferences"] = preferences
+        let legacyData = try JSONSerialization.data(withJSONObject: object)
+
+        let decoded = try CanonicalSyncJSON.decode(PreferencesSyncPayload.self, from: legacyData)
+
+        #expect(decoded.preferences.resetAnnouncementTrackingEnabled == nil)
+        fixture.store.resetAnnouncementTrackingEnabled = false
+        fixture.store.applySyncedPreferences(decoded.preferences)
+        #expect(!fixture.store.resetAnnouncementTrackingEnabled)
     }
 
     @Test
