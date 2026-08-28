@@ -108,6 +108,7 @@ extension StatusItemController {
             provider: target,
             metadata: metadata,
             snapshot: snapshot,
+            resetAnnouncementSnapshot: self.store.resetAnnouncementSnapshot(for: target, now: now),
             codexProjection: codexProjection,
             credits: credits,
             creditsError: creditsError,

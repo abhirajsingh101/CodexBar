@@ -416,6 +416,8 @@ extension UsageMenuCardView.Model {
                   candidateRemaining: candidate.creditsRemaining),
               self.creditsHintText == candidate.creditsHintText,
               Self.hasCompatibleCodexResetCreditsLayout(self.codexResetCredits, candidate.codexResetCredits),
+              self.resetAnnouncement?.eventID == candidate.resetAnnouncement?.eventID,
+              self.resetAnnouncement?.kind == candidate.resetAnnouncement?.kind,
               self.placeholder == candidate.placeholder,
               Self.hasCompatibleDashboardLayout(self.inlineUsageDashboard, candidate.inlineUsageDashboard),
               Self.hasCompatibleProviderCostLayout(self.providerCost, candidate.providerCost),

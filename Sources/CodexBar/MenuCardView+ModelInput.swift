@@ -6,6 +6,7 @@ extension UsageMenuCardView.Model {
         let provider: UsageProvider
         let metadata: ProviderMetadata
         let snapshot: UsageSnapshot?
+        let resetAnnouncementSnapshot: ResetAnnouncementSnapshot?
         let codexProjection: CodexConsumerProjection?
         let credits: CreditsSnapshot?
         let creditsError: String?
@@ -52,6 +53,7 @@ extension UsageMenuCardView.Model {
             provider: UsageProvider,
             metadata: ProviderMetadata,
             snapshot: UsageSnapshot?,
+            resetAnnouncementSnapshot: ResetAnnouncementSnapshot? = nil,
             codexProjection: CodexConsumerProjection? = nil,
             credits: CreditsSnapshot?,
             creditsError: String?,
@@ -95,6 +97,7 @@ extension UsageMenuCardView.Model {
             self.provider = provider
             self.metadata = metadata
             self.snapshot = snapshot
+            self.resetAnnouncementSnapshot = resetAnnouncementSnapshot
             self.codexProjection = codexProjection
             self.credits = credits
             self.creditsError = creditsError

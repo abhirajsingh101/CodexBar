@@ -21,6 +21,7 @@ extension UsageMenuCardView.Model {
             MenuCardHeightFingerprint.field("creditsHint", self.creditsHintText),
             MenuCardHeightFingerprint.field("creditsCopy", self.creditsHintCopyText),
             "codexResetCredits=\(self.codexResetCredits?.heightFingerprint ?? "")",
+            "resetAnnouncement=\(self.resetAnnouncement.map { "\($0.eventID):\($0.kind.rawValue)" } ?? "nil")",
             "metrics=\(MenuCardHeightFingerprint.join(self.metrics.map(\.heightFingerprint)))",
             "notes=\(notesFingerprint)",
             "providerDetails=\(self.providerDetails.heightFingerprint)",

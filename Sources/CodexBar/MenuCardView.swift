@@ -183,6 +183,7 @@ struct UsageMenuCardView: View {
         let creditsHintText: String?
         let creditsHintCopyText: String?
         var codexResetCredits: CodexResetCreditsPresentation?
+        var resetAnnouncement: ResetAnnouncementPresentation? = nil
         let providerCost: ProviderCostSection?
         let tokenUsage: TokenUsageSection?
         let placeholder: String?
@@ -1025,6 +1026,9 @@ extension UsageMenuCardView.Model {
             creditsHintText: codexCreditLimitDetail ?? redacted.creditsHintText,
             creditsHintCopyText: codexCreditLimitDetail ?? redacted.creditsHintCopyText,
             codexResetCredits: Self.codexResetCredits(input: input),
+            resetAnnouncement: input.resetAnnouncementSnapshot.flatMap {
+                ResetAnnouncementPresentation.make(snapshot: $0, now: input.now)
+            },
             providerCost: providerCost,
             tokenUsage: tokenUsage,
             placeholder: placeholder,

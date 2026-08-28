@@ -486,7 +486,7 @@ git commit -m "feat: refresh reset announcements in usage store"
 - Produces: `ResetAnnouncementPresentation: Equatable` with provider, title, timing text, summary, source label, freshness text, symbol name, validated source URL, and tracker URL.
 - Produces: optional `resetAnnouncement` on `UsageMenuCardView.Model` and optional snapshot input on `UsageMenuCardView.Model.Input`.
 
-- [ ] **Step 1: Write failing pure presentation tests**
+- [x] **Step 1: Write failing pure presentation tests**
 
 Build snapshots directly with literal dates and assert user-visible outcomes:
 
@@ -504,7 +504,7 @@ Build snapshots directly with literal dates and assert user-visible outcomes:
 
 For example, with `announcedAt = now - 3_600`, expect a non-empty localized one-hour relative string and title exactly `L("Global reset")`; do not derive expected labels by calling the presentation builder.
 
-- [ ] **Step 2: Run presentation tests and verify RED**
+- [x] **Step 2: Run presentation tests and verify RED**
 
 Run:
 
@@ -514,7 +514,7 @@ swift test --filter ResetAnnouncementPresentationTests
 
 Expected: compilation fails because the presentation model does not exist.
 
-- [ ] **Step 3: Implement deterministic presentation**
+- [x] **Step 3: Implement deterministic presentation**
 
 Implement:
 
@@ -538,7 +538,7 @@ Use `RelativeDateTimeFormatter` for event and update labels. Active watches use 
 
 Add a default-nil announcement input and model property. `StatusItemController.menuCardModel` supplies the store snapshot for Codex and Claude cards on every surface when tracking is enabled; account override cards also receive it because the announcement is provider-wide rather than account-owned. Include announcement identity/kind in compatible-layout and height fingerprint logic so a changed event rebuilds the row.
 
-- [ ] **Step 4: Run presentation and existing menu model tests**
+- [x] **Step 4: Run presentation and existing menu model tests**
 
 Run:
 
@@ -548,7 +548,7 @@ swift test --filter 'ResetAnnouncementPresentationTests|UsageMenuCardLayoutTests
 
 Expected: all selected suites pass.
 
-- [ ] **Step 5: Commit presentation plumbing**
+- [x] **Step 5: Commit presentation plumbing**
 
 ```bash
 git add Sources/CodexBar/ResetAnnouncementPresentation.swift Sources/CodexBar/MenuCardView.swift Sources/CodexBar/MenuCardView+ModelInput.swift Sources/CodexBar/MenuCardView+ModelHelpers.swift Sources/CodexBar/StatusItemController+MenuCardModel.swift Tests/CodexBarTests/ResetAnnouncementPresentationTests.swift
