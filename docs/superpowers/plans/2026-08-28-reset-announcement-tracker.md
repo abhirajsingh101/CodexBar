@@ -377,7 +377,7 @@ git commit -m "feat: add reset announcement preference"
 - Produces: `func refreshResetAnnouncement(_ provider: UsageProvider, force: Bool = false, now: Date = Date()) async`.
 - Produces: `func cancelResetAnnouncementRefreshes()`.
 
-- [ ] **Step 1: Write failing store policy tests against a real UsageStore**
+- [x] **Step 1: Write failing store policy tests against a real UsageStore**
 
 Create an actor fake at the external feed boundary:
 
@@ -412,7 +412,7 @@ Add tests with literal dates and temporary cache URLs:
 
 Assertions observe store snapshots, cache reload results, and fake call counts. They do not assert internal task dictionaries.
 
-- [ ] **Step 2: Run the store tests and verify RED**
+- [x] **Step 2: Run the store tests and verify RED**
 
 Run:
 
@@ -422,7 +422,7 @@ swift test --filter UsageStoreResetAnnouncementTests
 
 Expected: compilation fails because UsageStore has no announcement dependencies or state.
 
-- [ ] **Step 3: Add injected dependencies and cache hydration**
+- [x] **Step 3: Add injected dependencies and cache hydration**
 
 Extend `UsageStore.init` with defaulted trailing parameters:
 
@@ -446,13 +446,13 @@ static func resetAnnouncementRefreshIsDue(lastAttempt: Date?, now: Date) -> Bool
 
 On errors, log provider and error type under `LogCategories.resetAnnouncements`, preserve state, and never copy the error into usage errors.
 
-- [ ] **Step 4: Wire periodic and forced refresh paths**
+- [x] **Step 4: Wire periodic and forced refresh paths**
 
 In `runRefresh`, derive tracked providers from `displayEnabledProviders` independently of CLI availability. Add Codex/Claude announcement refresh tasks to the existing task group. Pass `force: enrichmentMode != .automatic`; the task must not be awaited by or coupled to each provider's usage publication beyond sharing the outer task group.
 
 When settings disable tracking, cancel current announcement tasks and leave cache intact. When enabled, the existing settings-change refresh schedules a normal attempt.
 
-- [ ] **Step 5: Run store, parser, and cache tests**
+- [x] **Step 5: Run store, parser, and cache tests**
 
 Run:
 
@@ -462,7 +462,7 @@ swift test --filter 'UsageStoreResetAnnouncementTests|ResetAnnouncement(CacheSto
 
 Expected: all announcement state tests pass.
 
-- [ ] **Step 6: Commit store integration**
+- [x] **Step 6: Commit store integration**
 
 ```bash
 git add Sources/CodexBar/UsageStore.swift Sources/CodexBar/UsageStore+Accessors.swift Sources/CodexBar/UsageStore+ResetAnnouncements.swift Sources/CodexBarCore/Logging/LogCategories.swift Tests/CodexBarTests/TestStores.swift Tests/CodexBarTests/UsageStoreResetAnnouncementTests.swift

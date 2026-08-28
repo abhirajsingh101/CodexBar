@@ -40,6 +40,7 @@ extension UsageStore {
         _ = self.historicalPaceRevision
         _ = self.planUtilizationHistoryRevision
         _ = self.providerStorageFootprints
+        _ = self.resetAnnouncementSnapshots
         return 0
     }
 
@@ -71,6 +72,9 @@ extension UsageStore {
             Task { @MainActor [weak self] in
                 guard let self else { return }
                 self.observeSettingsChanges()
+                if !self.settings.resetAnnouncementTrackingEnabled {
+                    self.cancelResetAnnouncementRefreshes()
+                }
                 self.invalidateProviderAvailabilityCache()
                 self.probeLogs = [:]
                 guard self.startupBehavior.automaticallyStartsBackgroundWork else { return }
@@ -224,6 +228,7 @@ final class UsageStore {
     var historicalPaceRevision: Int = 0
     var planUtilizationHistoryRevision: Int = 0
     var providerStorageFootprints: [ProviderInstanceID: ProviderStorageFootprint] = [:]
+    var resetAnnouncementSnapshots: [UsageProvider: ResetAnnouncementSnapshot] = [:]
     @ObservationIgnored var lastCreditsSnapshot: CreditsSnapshot?
     @ObservationIgnored var lastCreditsSnapshotAccountKey: String?
     @ObservationIgnored var lastCreditsSource: CodexCreditsSource = .none
@@ -337,6 +342,7 @@ final class UsageStore {
     @ObservationIgnored let augmentLogger = CodexBarLog.logger(LogCategories.provider(.augment))
     @ObservationIgnored let providerLogger = CodexBarLog.logger(LogCategories.providers)
     @ObservationIgnored let adaptiveRefreshLogger = CodexBarLog.logger(LogCategories.adaptiveRefresh)
+    @ObservationIgnored let resetAnnouncementLogger = CodexBarLog.logger(LogCategories.resetAnnouncements)
     @ObservationIgnored var openAIWebDebugLines: [String] = []
     @ObservationIgnored var failureGates: [ProviderInstanceID: ConsecutiveFailureGate] = [:]
     @ObservationIgnored var tokenFailureGates: [ProviderInstanceID: ConsecutiveFailureGate] = [:]
@@ -393,6 +399,10 @@ final class UsageStore {
     @ObservationIgnored var startupConnectivityRetryNeeded = false
     @ObservationIgnored var startupConnectivityRetryRefreshActive = false
     @ObservationIgnored var storageRefreshTask: Task<Void, Never>?
+    @ObservationIgnored let resetAnnouncementFetcher: any ResetAnnouncementFetching
+    @ObservationIgnored let resetAnnouncementCacheStore: ResetAnnouncementCacheStore
+    @ObservationIgnored var resetAnnouncementLastAttempts: [UsageProvider: Date] = [:]
+    @ObservationIgnored var resetAnnouncementRefreshes: [UsageProvider: ResetAnnouncementRefreshEntry] = [:]
     @ObservationIgnored var storageRefreshGeneration: UInt64 = 0
     @ObservationIgnored var storageRefreshInFlightSignature: String?
     @ObservationIgnored var storageRefreshInFlightRequestKey: String?
@@ -490,7 +500,9 @@ final class UsageStore {
         startupBehavior: StartupBehavior = .automatic,
         environmentBase: [String: String] = ProcessInfo.processInfo.environment,
         widgetSnapshotURL: URL? = nil,
-        planUtilizationHistoryLoadGateForTesting: PlanUtilizationHistoryLoadGate? = nil)
+        planUtilizationHistoryLoadGateForTesting: PlanUtilizationHistoryLoadGate? = nil,
+        resetAnnouncementFetcher: any ResetAnnouncementFetching = ResetAnnouncementFetcher(),
+        resetAnnouncementCacheStore: ResetAnnouncementCacheStore = ResetAnnouncementCacheStore())
     {
         self.codexFetcher = fetcher
         self.browserDetection = browserDetection
@@ -500,6 +512,8 @@ final class UsageStore {
         self.registry = registry
         self.environmentBase = environmentBase
         self.widgetSnapshotURL = widgetSnapshotURL
+        self.resetAnnouncementFetcher = resetAnnouncementFetcher
+        self.resetAnnouncementCacheStore = resetAnnouncementCacheStore
         self.historicalUsageHistoryStore = historicalUsageHistoryStore
         self.startupBehavior = startupBehavior.resolved(isRunningTests: Self.isRunningTestsProcess())
         let planHistoryStore = Self.resolvedPlanHistoryStore(planUtilizationHistoryStore, startup: self.startupBehavior)
@@ -539,6 +553,7 @@ final class UsageStore {
             self.codexAccountSnapshots = codexAccountUsageSnapshotStore.load(
                 for: self.freshCodexVisibleAccountsForSnapshotHydration())
         }
+        self.resetAnnouncementSnapshots = resetAnnouncementCacheStore.load(now: Date())
         self.logStartupState()
         self.bindSettings()
         self.pathDebugInfo = PathDebugSnapshot(
@@ -783,6 +798,20 @@ final class UsageStore {
             self.scheduleStorageFootprintRefresh(for: displayEnabledProviders.compactMap(\.firstPartyProvider))
 
             await withTaskGroup(of: Void.self) { group in
+                if self.settings.resetAnnouncementTrackingEnabled {
+                    for provider in displayEnabledProviders.compactMap(\.firstPartyProvider)
+                        where provider == .codex || provider == .claude
+                    {
+                        group.addTask {
+                            await self.refreshResetAnnouncement(
+                                provider,
+                                force: enrichmentMode != .automatic,
+                                now: refreshStartedAt)
+                        }
+                    }
+                } else {
+                    self.cancelResetAnnouncementRefreshes()
+                }
                 for instanceID in refreshProviders {
                     guard let provider = instanceID.firstPartyProvider else {
                         group.addTask { await self.refreshUserPlugin(instanceID) }
@@ -964,6 +993,9 @@ final class UsageStore {
         self.memoryPressureReliefTask?.cancel()
         self.startupConnectivityRetryTask?.cancel()
         self.storageRefreshTask?.cancel()
+        for refresh in self.resetAnnouncementRefreshes.values {
+            refresh.task.cancel()
+        }
         self.codexPlanHistoryBackfillTask?.cancel()
         self.resetBoundaryRefreshTask?.cancel()
         self.planUtilizationHistoryLoadTask?.cancel()

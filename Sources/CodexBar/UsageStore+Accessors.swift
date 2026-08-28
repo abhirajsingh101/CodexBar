@@ -6,6 +6,20 @@ extension UsageStore {
         self.settings.statusChecksEnabled
     }
 
+    func resetAnnouncementSnapshot(
+        for provider: UsageProvider,
+        now: Date = Date()) -> ResetAnnouncementSnapshot?
+    {
+        guard self.settings.resetAnnouncementTrackingEnabled,
+              provider == .codex || provider == .claude,
+              let snapshot = self.resetAnnouncementSnapshots[provider],
+              now.timeIntervalSince(snapshot.fetchedAt) <= ResetAnnouncementCacheStore.maximumAge
+        else {
+            return nil
+        }
+        return snapshot
+    }
+
     /// Compile-time implementation kinds for provider-specific fetch and bespoke UI boundaries.
     func enabledFirstPartyProviders() -> [UsageProvider] {
         self.enabledProviders().compactMap(\.firstPartyProvider)
