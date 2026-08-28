@@ -37,7 +37,7 @@
 - Produces: `ResetAnnouncementFetchError` cases for unsupported provider, bad response, payload too large, invalid schema, and no valid events.
 - Consumes: existing `ProviderHTTPTransport` and `UsageProvider` from `CodexBarCore`.
 
-- [ ] **Step 1: Write failing parser tests with literal feed contracts**
+- [x] **Step 1: Write failing parser tests with literal feed contracts**
 
 Create a serialized Swift Testing suite. The first two tests use complete hand-authored payloads and the real parser/fetcher; only the external HTTP boundary is stubbed:
 
@@ -149,7 +149,7 @@ Add literal tests named:
 
 The transport helper returns an `HTTPURLResponse` with status 200 and records the request through the existing `ProviderHTTPTransportStub`.
 
-- [ ] **Step 2: Run the tests and verify RED**
+- [x] **Step 2: Run the tests and verify RED**
 
 Run:
 
@@ -159,7 +159,7 @@ swift test --filter ResetAnnouncementFetcherTests
 
 Expected: compilation fails because `ResetAnnouncementFetcher` and normalized models do not exist.
 
-- [ ] **Step 3: Implement the normalized model and strict adapters**
+- [x] **Step 3: Implement the normalized model and strict adapters**
 
 Use public Codable/Sendable value types. Implement a concrete fetcher with these constants and dispatch:
 
@@ -190,7 +190,7 @@ Normalize text with Unicode scalar control filtering, whitespace splitting/joini
 
 Map Codex source type `x_post` to `.upstream` and `observed` to `.curated`; map Claude IDs listed in either provisional array to `.provisional`, otherwise preserve `curated`/`upstream` with unknown values falling back to `.curated`.
 
-- [ ] **Step 4: Run focused tests and verify GREEN**
+- [x] **Step 4: Run focused tests and verify GREEN**
 
 Run:
 
@@ -200,7 +200,7 @@ swift test --filter ResetAnnouncementFetcherTests
 
 Expected: all reset announcement fetcher tests pass with no live network access.
 
-- [ ] **Step 5: Commit the feed layer**
+- [x] **Step 5: Commit the feed layer**
 
 ```bash
 git add Sources/CodexBarCore/ResetAnnouncements Tests/CodexBarTests/ResetAnnouncementFetcherTests.swift
