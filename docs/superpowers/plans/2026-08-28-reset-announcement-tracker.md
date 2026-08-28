@@ -221,7 +221,7 @@ git commit -m "feat: add reset announcement feed adapters"
 - Produces: `init(fileURL: URL? = nil, fileManager: FileManager = .default)`.
 - Produces: `func load(now: Date) -> [UsageProvider: ResetAnnouncementSnapshot]` and `func save(_ snapshots: [UsageProvider: ResetAnnouncementSnapshot]) throws`.
 
-- [ ] **Step 1: Write failing behavioral cache tests**
+- [x] **Step 1: Write failing behavioral cache tests**
 
 Use a unique temporary directory per test and a literal snapshot whose `fetchedAt` is hand-derived. Add:
 
@@ -235,7 +235,7 @@ Use a unique temporary directory per test and a literal snapshot whose `fetchedA
 
 The round-trip assertion compares decoded snapshot values, not encoded bytes. The provider-preservation test loads, changes only `.codex`, saves the combined dictionary, and proves the Claude value remains equal to its original literal snapshot.
 
-- [ ] **Step 2: Run the cache tests and verify RED**
+- [x] **Step 2: Run the cache tests and verify RED**
 
 Run:
 
@@ -245,7 +245,7 @@ swift test --filter ResetAnnouncementCacheStoreTests
 
 Expected: compilation fails because `ResetAnnouncementCacheStore` does not exist.
 
-- [ ] **Step 3: Implement the atomic versioned store**
+- [x] **Step 3: Implement the atomic versioned store**
 
 Use an internal envelope:
 
@@ -258,7 +258,7 @@ private struct Envelope: Codable {
 
 The default URL is `Application Support/CodexBar/reset-announcements-v1.json`. `save` creates the `CodexBar` directory and writes encoded JSON with `.atomic`; `load` returns `[:]` for missing, corrupt, unknown-version, provider-mismatched, or older-than-seven-days entries. Validate that each dictionary key equals `snapshot.provider.rawValue`.
 
-- [ ] **Step 4: Run focused cache and feed tests**
+- [x] **Step 4: Run focused cache and feed tests**
 
 Run:
 
@@ -268,7 +268,7 @@ swift test --filter 'ResetAnnouncement(CacheStore|Fetcher)Tests'
 
 Expected: both suites pass.
 
-- [ ] **Step 5: Commit the cache**
+- [x] **Step 5: Commit the cache**
 
 ```bash
 git add Sources/CodexBarCore/ResetAnnouncements/ResetAnnouncementCacheStore.swift Tests/CodexBarTests/ResetAnnouncementCacheStoreTests.swift
