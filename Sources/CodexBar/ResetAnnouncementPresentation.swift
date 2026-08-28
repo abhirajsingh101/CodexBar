@@ -8,6 +8,7 @@ struct ResetAnnouncementPresentation: Equatable {
     let title: String
     let timingText: String
     let summary: String
+    let scope: String?
     let sourceLabel: String
     let freshnessText: String
     let symbolName: String
@@ -16,7 +17,7 @@ struct ResetAnnouncementPresentation: Equatable {
 
     static func make(snapshot: ResetAnnouncementSnapshot, now: Date) -> Self? {
         guard snapshot.provider == .codex || snapshot.provider == .claude else { return nil }
-        guard let event = Self.displayEvent(from: snapshot, now: now),
+        guard let event = displayEvent(from: snapshot, now: now),
               event.provider == snapshot.provider
         else {
             return nil
@@ -66,6 +67,7 @@ struct ResetAnnouncementPresentation: Equatable {
             title: title,
             timingText: timingText,
             summary: event.summary,
+            scope: Self.nonEmpty(event.scope),
             sourceLabel: L("Community tracker"),
             freshnessText: freshnessText,
             symbolName: symbolName,

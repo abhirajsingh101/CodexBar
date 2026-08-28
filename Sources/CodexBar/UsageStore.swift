@@ -501,9 +501,15 @@ final class UsageStore {
         environmentBase: [String: String] = ProcessInfo.processInfo.environment,
         widgetSnapshotURL: URL? = nil,
         planUtilizationHistoryLoadGateForTesting: PlanUtilizationHistoryLoadGate? = nil,
-        resetAnnouncementFetcher: any ResetAnnouncementFetching = ResetAnnouncementFetcher(),
-        resetAnnouncementCacheStore: ResetAnnouncementCacheStore = ResetAnnouncementCacheStore())
+        resetAnnouncementFetcher: (any ResetAnnouncementFetching)? = nil,
+        resetAnnouncementCacheStore: ResetAnnouncementCacheStore? = nil)
     {
+        let resolvedStartupBehavior = startupBehavior.resolved(isRunningTests: Self.isRunningTestsProcess())
+        let resetAnnouncementDependencies = Self.resolveResetAnnouncementDependencies(
+            fetcher: resetAnnouncementFetcher,
+            cacheStore: resetAnnouncementCacheStore,
+            startupBehavior: resolvedStartupBehavior)
+
         self.codexFetcher = fetcher
         self.browserDetection = browserDetection
         self.claudeFetcher = claudeFetcher ?? ClaudeUsageFetcher(browserDetection: browserDetection)
@@ -512,10 +518,10 @@ final class UsageStore {
         self.registry = registry
         self.environmentBase = environmentBase
         self.widgetSnapshotURL = widgetSnapshotURL
-        self.resetAnnouncementFetcher = resetAnnouncementFetcher
-        self.resetAnnouncementCacheStore = resetAnnouncementCacheStore
+        self.resetAnnouncementFetcher = resetAnnouncementDependencies.fetcher
+        self.resetAnnouncementCacheStore = resetAnnouncementDependencies.cacheStore
         self.historicalUsageHistoryStore = historicalUsageHistoryStore
-        self.startupBehavior = startupBehavior.resolved(isRunningTests: Self.isRunningTestsProcess())
+        self.startupBehavior = resolvedStartupBehavior
         let planHistoryStore = Self.resolvedPlanHistoryStore(planUtilizationHistoryStore, startup: self.startupBehavior)
         self.planUtilizationHistoryStore = planHistoryStore
         self.sessionQuotaNotifier = sessionQuotaNotifier
@@ -553,7 +559,8 @@ final class UsageStore {
             self.codexAccountSnapshots = codexAccountUsageSnapshotStore.load(
                 for: self.freshCodexVisibleAccountsForSnapshotHydration())
         }
-        self.resetAnnouncementSnapshots = resetAnnouncementCacheStore.load(now: Date())
+        self.resetAnnouncementSnapshots = resetAnnouncementDependencies.cacheStore.load(now: Date())
+        self.resetAnnouncementLastAttempts = self.resetAnnouncementSnapshots.mapValues(\.fetchedAt)
         self.logStartupState()
         self.bindSettings()
         self.pathDebugInfo = PathDebugSnapshot(
@@ -1000,49 +1007,9 @@ final class UsageStore {
         self.resetBoundaryRefreshTask?.cancel()
         self.planUtilizationHistoryLoadTask?.cancel()
     }
-
-    enum SessionQuotaWindowSource: String {
-        case primary
-        case copilotSecondaryFallback
-        case antigravityQuotaSummary
-        case antigravityLegacy
-    }
-
-    func postQuotaWarning(_ event: QuotaWarningEvent, provider: UsageProvider) {
-        self.sessionQuotaNotifier.postQuotaWarning(
-            event: event,
-            provider: provider,
-            soundEnabled: self.settings.quotaWarningSoundEnabled,
-            onScreenAlertEnabled: self.settings.quotaWarningOnScreenAlertEnabled)
-    }
-
-    func postPredictivePaceWarning(_ event: PredictivePaceWarningEvent, provider: UsageProvider, now: Date) {
-        self.sessionQuotaNotifier.postPredictivePaceWarning(
-            event: event,
-            provider: provider,
-            soundEnabled: self.settings.quotaWarningSoundEnabled,
-            onScreenAlertEnabled: self.settings.quotaWarningOnScreenAlertEnabled,
-            now: now)
-    }
 }
 
 extension UsageStore {
-    func debugDumpClaude() async {
-        // Provider-specific by design: Claude's debug command owns a raw CLI/web probe artifact and error lane.
-        let fetcher = ClaudeUsageFetcher(
-            browserDetection: self.browserDetection,
-            keepCLISessionsAlive: self.settings.debugKeepCLISessionsAlive)
-        let output = await fetcher.debugRawProbe(model: "sonnet")
-        let url = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("codexbar-claude-probe.txt")
-        try? output.write(to: url, atomically: true, encoding: .utf8)
-        await MainActor.run {
-            let snippet = String(output.prefix(180)).replacingOccurrences(of: "\n", with: " ")
-            self.knownLimitsAvailabilityByProvider.removeValue(forKey: .claude)
-            self.errors[.claude] = "[Claude] \(snippet) (saved: \(url.path))"
-            NSWorkspace.shared.open(url)
-        }
-    }
-
     func dumpLog(toFileFor provider: UsageProvider) async -> URL? {
         let text = await self.debugLog(for: provider)
         let filename = "codexbar-\(provider.rawValue)-probe.txt"

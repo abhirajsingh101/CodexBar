@@ -74,6 +74,18 @@ model-generic token label while the rendered menu-bar prefix and accessibility l
 - Provider storage usage is opt-in from Advanced settings. When enabled, overview rows and provider detail cards can show
   local provider-owned storage totals, with a submenu for path breakdowns and copyable paths.
 
+### Reset announcements
+
+- Codex and Claude menus can show a separate provider-wide community announcement row below quota usage. The row is
+  also summarized in each provider's merged Overview card and is never treated as an account's personal reset timer.
+- The row distinguishes global resets, banked resets, active reset watches, provisional Claude resets, and usage-limit
+  policy changes. It shows relative timing (or a watch forecast), a short summary, source freshness, and the explicit
+  “Community tracker” label.
+- Its detail submenu shows the complete summary and scope, when available, plus a validated original X post and the
+  fixed Codex or Claude community tracker link. Community data never changes quota bars, reset countdowns, widgets, or
+  menu-bar icons.
+- General → Refreshing → “Track reset announcements” controls these requests and rows. It is enabled by default.
+
 ## Pace tracking
 
 Pace compares your actual usage against the expected consumption rate for the current window. Most providers use an even-consumption budget; Codex can use historical pace data when historical tracking is available.

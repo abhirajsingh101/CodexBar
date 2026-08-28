@@ -72,6 +72,13 @@ struct OverviewMenuCardRowView: View {
                 .padding(.bottom, 6)
                 .frame(width: self.width, alignment: .leading)
             }
+            if let resetAnnouncement = self.model.resetAnnouncement {
+                ResetAnnouncementCompactContent(presentation: resetAnnouncement)
+                    .padding(.horizontal, UsageMenuCardLayout.horizontalPadding)
+                    .padding(.top, self.hasUsageBlock || self.storageText != nil ? 0 : 8)
+                    .padding(.bottom, 6)
+                    .frame(width: self.width, alignment: .leading)
+            }
         }
         .frame(width: self.width, alignment: .leading)
     }

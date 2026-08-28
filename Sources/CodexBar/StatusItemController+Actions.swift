@@ -495,6 +495,32 @@ extension StatusItemController: StatusItemMenuPersistentActionDelegate {
         NSWorkspace.shared.open(url)
     }
 
+    @objc func openResetAnnouncementURL(_ sender: NSMenuItem) {
+        guard let url = sender.representedObject as? URL,
+              Self.isAllowedResetAnnouncementURL(url)
+        else {
+            return
+        }
+        NSWorkspace.shared.open(url)
+    }
+
+    nonisolated static func isAllowedResetAnnouncementURL(_ url: URL) -> Bool {
+        guard url.scheme?.lowercased() == "https",
+              url.user == nil,
+              url.password == nil,
+              url.port == nil,
+              let host = url.host?.lowercased()
+        else {
+            return false
+        }
+        return [
+            "x.com",
+            "twitter.com",
+            "codex-resets.com",
+            "claude-resets.com",
+        ].contains(host)
+    }
+
     @objc func addManagedCodexAccountFromMenu(_: NSMenuItem) {
         guard self.codexAccountPromotionCoordinator.isInteractionBlocked() == false else {
             self.loginLogger.info("Add Account tap ignored: Codex account change already in-flight")

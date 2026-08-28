@@ -58,6 +58,7 @@ struct ResetAnnouncementFetcherTests {
 
     @Test
     func `Claude provisional ids are not presented as curated resets`() async throws {
+        // swiftlint:disable line_length
         let json = #"""
         {
           "providers": {
@@ -80,6 +81,7 @@ struct ResetAnnouncementFetcherTests {
           }
         }
         """#
+        // swiftlint:enable line_length
         let fetcher = ResetAnnouncementFetcher(transport: self.transport(json))
 
         let snapshot = try await fetcher.fetch(provider: .claude, now: self.now)
@@ -169,6 +171,7 @@ struct ResetAnnouncementFetcherTests {
 
     @Test
     func `Claude events sort by decoded date instead of payload order`() async throws {
+        // swiftlint:disable line_length
         let json = self.claudeJSON(events: #"""
         [
           {"id":"300","date":"2026-08-26T09:00:00Z","kind":"reset","scope":"all","note":"Newest reset.","url":"https://x.com/ClaudeDevs/status/300","verification":"curated"},
@@ -176,6 +179,7 @@ struct ResetAnnouncementFetcherTests {
           {"id":"200","date":"2026-08-20T09:00:00Z","kind":"reset","scope":"all","note":"Old reset.","url":"https://x.com/ClaudeDevs/status/200","verification":"curated"}
         ]
         """#)
+        // swiftlint:enable line_length
         let fetcher = ResetAnnouncementFetcher(transport: self.transport(json))
 
         let snapshot = try await fetcher.fetch(provider: .claude, now: self.now)
@@ -187,9 +191,11 @@ struct ResetAnnouncementFetcherTests {
 
     @Test
     func `Claude policy changes remain distinct from resets`() async throws {
+        // swiftlint:disable line_length
         let json = self.claudeJSON(events: #"""
         [{"id":"100","date":"2026-08-28T09:00:00Z","kind":"policy","scope":"paid plans","note":"Weekly limits increased.","url":"https://x.com/ClaudeDevs/status/100","verification":"curated"}]
         """#)
+        // swiftlint:enable line_length
         let fetcher = ResetAnnouncementFetcher(transport: self.transport(json))
 
         let snapshot = try await fetcher.fetch(provider: .claude, now: self.now)
@@ -201,6 +207,7 @@ struct ResetAnnouncementFetcherTests {
 
     @Test
     func `Claude rejects a provider account other than ClaudeDevs`() async {
+        // swiftlint:disable:next line_length
         let json = self.claudeJSON().replacingOccurrences(of: #""account":"ClaudeDevs""#, with: #""account":"Impostor""#)
         let fetcher = ResetAnnouncementFetcher(transport: self.transport(json))
 
@@ -211,12 +218,14 @@ struct ResetAnnouncementFetcherTests {
 
     @Test
     func `Claude skips one malformed event and retains valid siblings`() async throws {
+        // swiftlint:disable line_length
         let json = self.claudeJSON(events: #"""
         [
           {"id":"broken","date":5,"kind":"reset","scope":"all","note":"Broken.","url":"https://x.com/ClaudeDevs/status/999","verification":"curated"},
           {"id":"100","date":"2026-08-28T09:00:00Z","kind":"reset","scope":"all","note":"Valid reset.","url":"https://x.com/ClaudeDevs/status/100","verification":"curated"}
         ]
         """#)
+        // swiftlint:enable line_length
         let fetcher = ResetAnnouncementFetcher(transport: self.transport(json))
 
         let snapshot = try await fetcher.fetch(provider: .claude, now: self.now)
@@ -227,9 +236,11 @@ struct ResetAnnouncementFetcherTests {
 
     @Test
     func `Claude rejects a response with no valid display event`() async {
+        // swiftlint:disable line_length
         let json = self.claudeJSON(events: #"""
         [{"id":"100","date":"not-a-date","kind":"other","scope":"all","note":"Unknown.","url":"https://x.com/ClaudeDevs/status/100","verification":"curated"}]
         """#)
+        // swiftlint:enable line_length
         let fetcher = ResetAnnouncementFetcher(transport: self.transport(json))
 
         let error = await #expect(throws: ResetAnnouncementFetchError.self) {
@@ -330,6 +341,7 @@ struct ResetAnnouncementFetcherTests {
     }
 
     private func claudeJSON(events: String? = nil) -> String {
+        // swiftlint:disable line_length
         let resolvedEvents = events ?? #"""
         [{"id":"100","date":"2026-08-28T09:00:00Z","kind":"reset","scope":"all","note":"Reset completed.","url":"https://x.com/ClaudeDevs/status/100","verification":"curated"}]
         """#
@@ -352,6 +364,7 @@ struct ResetAnnouncementFetcherTests {
           }
         }
         """#
+        // swiftlint:enable line_length
     }
 }
 

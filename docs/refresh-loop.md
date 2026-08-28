@@ -22,6 +22,13 @@ read_when:
 - Optional provider-storage scans run only when “Show provider storage usage” is enabled. They are scheduled in the
   background, coalesced/throttled during automatic refreshes, and forced by manual refresh without blocking the usage
   refresh path.
+- When “Track reset announcements” is enabled, the regular refresh batch independently checks the Codex and Claude
+  community feeds. Each provider has a five-minute attempt gate and coalesces duplicate work; a failure keeps the
+  last-known-good cached announcement visible and does not fail or delay quota publication.
+- Opening a menu performs the same non-forced freshness check for the visible Codex/Claude providers. Overview checks
+  both concurrently, and this user-initiated path remains available when the periodic cadence is Manual. Low Power Mode
+  can slow automatic cadence but does not disable a menu-open check. Successful snapshots are cached for up to seven
+  days; source data more than 24 hours behind the fetch is labeled as possibly stale.
 
 ## Adaptive mode
 - `AdaptiveRefreshPolicy` (`Sources/CodexBar/AdaptiveRefreshPolicy.swift`) is a pure function of an `Input`

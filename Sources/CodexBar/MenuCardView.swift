@@ -183,7 +183,7 @@ struct UsageMenuCardView: View {
         let creditsHintText: String?
         let creditsHintCopyText: String?
         var codexResetCredits: CodexResetCreditsPresentation?
-        var resetAnnouncement: ResetAnnouncementPresentation? = nil
+        var resetAnnouncement: ResetAnnouncementPresentation?
         let providerCost: ProviderCostSection?
         let tokenUsage: TokenUsageSection?
         let placeholder: String?
@@ -235,18 +235,26 @@ struct UsageMenuCardView: View {
                 }
             } else {
                 let hasUsage = liveModel.hasUsageContent
+                let showsUsage = hasUsage && !liveModel.creditsOnlyInlineUsageDashboard
+                let hasResetAnnouncement = liveModel.resetAnnouncement != nil
                 let hasCredits = liveModel.creditsText != nil
                 let hasProviderCost = liveModel.providerCost != nil
                 let hasCost = liveModel.tokenUsage != nil || hasProviderCost
 
                 VStack(alignment: .leading, spacing: 12) {
-                    if hasUsage, !liveModel.creditsOnlyInlineUsageDashboard {
+                    if showsUsage {
                         UsageMenuCardUsageContentView(
                             model: liveModel,
                             layoutModel: self.layoutModel ?? self.model,
                             showBottomDivider: false)
                     }
-                    if hasUsage, !liveModel.creditsOnlyInlineUsageDashboard, hasCredits || hasCost {
+                    if showsUsage, hasResetAnnouncement || hasCredits || hasCost {
+                        Divider()
+                    }
+                    if let resetAnnouncement = liveModel.resetAnnouncement {
+                        ResetAnnouncementCompactContent(presentation: resetAnnouncement)
+                    }
+                    if hasResetAnnouncement, hasCredits || hasCost {
                         Divider()
                     }
                     if let credits = liveModel.creditsText {
@@ -304,7 +312,7 @@ struct UsageMenuCardView: View {
     }
 
     private static func hasDetails(for model: Model) -> Bool {
-        model.hasUsageContent || model.usesStackedDetailLayout
+        model.hasUsageContent || model.resetAnnouncement != nil || model.usesStackedDetailLayout
     }
 
     static func dividerBottomPadding(for model: Model) -> CGFloat {

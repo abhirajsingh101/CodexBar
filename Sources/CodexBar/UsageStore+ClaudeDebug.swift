@@ -1,3 +1,4 @@
+import AppKit
 import CodexBarCore
 import Foundation
 import SweetCookieKit
@@ -6,6 +7,20 @@ import SweetCookieKit
 extension UsageStore {
     func debugClaudeDump() async -> String {
         await ClaudeStatusProbe.latestDumps()
+    }
+
+    func debugDumpClaude() async {
+        // Provider-specific by design: Claude's debug command owns a raw CLI/web probe artifact and error lane.
+        let fetcher = ClaudeUsageFetcher(
+            browserDetection: self.browserDetection,
+            keepCLISessionsAlive: self.settings.debugKeepCLISessionsAlive)
+        let output = await fetcher.debugRawProbe(model: "sonnet")
+        let url = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("codexbar-claude-probe.txt")
+        try? output.write(to: url, atomically: true, encoding: .utf8)
+        let snippet = String(output.prefix(180)).replacingOccurrences(of: "\n", with: " ")
+        self.knownLimitsAvailabilityByProvider.removeValue(forKey: .claude)
+        self.errors[.claude] = "[Claude] \(snippet) (saved: \(url.path))"
+        NSWorkspace.shared.open(url)
     }
 }
 

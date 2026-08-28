@@ -2,6 +2,13 @@ import CodexBarCore
 import Foundation
 
 extension UsageStore {
+    enum SessionQuotaWindowSource: String {
+        case primary
+        case copilotSecondaryFallback
+        case antigravityQuotaSummary
+        case antigravityLegacy
+    }
+
     struct QuotaWarningStateKey: Hashable {
         let provider: UsageProvider
         let window: QuotaWarningWindow
@@ -31,6 +38,23 @@ extension UsageStore {
         var lastRemaining: Double?
         var firedThresholds: Set<Int> = []
         var source: SessionQuotaWindowSource?
+    }
+
+    func postQuotaWarning(_ event: QuotaWarningEvent, provider: UsageProvider) {
+        self.sessionQuotaNotifier.postQuotaWarning(
+            event: event,
+            provider: provider,
+            soundEnabled: self.settings.quotaWarningSoundEnabled,
+            onScreenAlertEnabled: self.settings.quotaWarningOnScreenAlertEnabled)
+    }
+
+    func postPredictivePaceWarning(_ event: PredictivePaceWarningEvent, provider: UsageProvider, now: Date) {
+        self.sessionQuotaNotifier.postPredictivePaceWarning(
+            event: event,
+            provider: provider,
+            soundEnabled: self.settings.quotaWarningSoundEnabled,
+            onScreenAlertEnabled: self.settings.quotaWarningOnScreenAlertEnabled,
+            now: now)
     }
 }
 

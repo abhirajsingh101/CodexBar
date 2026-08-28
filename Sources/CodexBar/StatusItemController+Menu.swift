@@ -743,7 +743,8 @@ extension StatusItemController {
         guard let model = self.menuCardModel(for: context.selectedProvider) else { return false }
         let renderedModel = self.menuCardRefreshMonitor.model(for: model.provider, fallback: model)
         if context.openAIContext.hasOpenAIWebMenuItems ||
-            self.requiresSectionedMenuForProviderDerivedCost(provider: context.currentProvider)
+            self.requiresSectionedMenuForProviderDerivedCost(provider: context.currentProvider) ||
+            renderedModel.resetAnnouncement != nil
         {
             let webItems = OpenAIWebMenuItems(
                 hasUsageBreakdown: context.openAIContext.hasUsageBreakdown,
@@ -1177,6 +1178,14 @@ extension StatusItemController {
             let enabledProviders = self.store.enabledProvidersForBackgroundWork()
             let visibleProviders = self.delayedRefreshRetryProviders(for: menu)
             let visibleInstanceIDs = visibleProviders.map(\.instanceID)
+            await withTaskGroup(of: Void.self) { group in
+                for provider in visibleProviders where provider == .codex || provider == .claude {
+                    group.addTask {
+                        await self.store.refreshResetAnnouncement(provider)
+                    }
+                }
+            }
+            guard !Task.isCancelled else { return }
             let plan = MenuOpenRefreshPlan.resolve(.init(
                 refreshAllOnOpen: refreshAllOnOpen,
                 enabledProviders: enabledProviders,
@@ -1328,6 +1337,16 @@ extension StatusItemController {
                 heightCacheScope: provider.rawValue,
                 heightCacheFingerprint: layoutModel.heightFingerprint(section: "header"),
                 containsInteractiveControls: true))
+        }
+
+        if let resetAnnouncement = layoutModel.resetAnnouncement {
+            addSectionSeparator()
+            menu.addItem(self.makeResetAnnouncementMenuItem(
+                presentation: resetAnnouncement,
+                width: width))
+            if self.store.storageFootprintText(for: provider) != nil {
+                addSectionSeparator()
+            }
         }
 
         if self.addStorageMenuCardSection(to: menu, provider: provider, width: width),

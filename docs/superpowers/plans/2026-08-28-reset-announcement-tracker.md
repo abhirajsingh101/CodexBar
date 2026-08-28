@@ -573,7 +573,7 @@ git commit -m "feat: model reset announcement menu content"
 - Produces: `makeResetAnnouncementSubmenu(presentation:width:)` and URL-opening action.
 - Produces: menu item identifier `menuCardResetAnnouncement`.
 
-- [ ] **Step 1: Write failing menu-placement tests through existing controller seams**
+- [x] **Step 1: Write failing menu-placement tests through existing controller seams**
 
 Use the repository's status-menu test store/controller helpers and injected snapshots. Add:
 
@@ -588,7 +588,7 @@ Use the repository's status-menu test store/controller helpers and injected snap
 
 Assert stable represented-object identifiers and menu order. Do not inspect private SwiftUI hierarchy text; assert the real menu model, item identifiers, submenu actions, and represented URLs.
 
-- [ ] **Step 2: Run menu tests and verify RED**
+- [x] **Step 2: Run menu tests and verify RED**
 
 Run:
 
@@ -598,7 +598,7 @@ swift test --filter StatusMenuResetAnnouncementTests
 
 Expected: tests fail because no announcement menu item is built.
 
-- [ ] **Step 3: Implement the compact row and detail view**
+- [x] **Step 3: Implement the compact row and detail view**
 
 The row uses the existing menu highlight environment and layout constants:
 
@@ -629,7 +629,7 @@ struct ResetAnnouncementMenuRowView: View {
 
 The detail view wraps the complete summary and metadata at the same menu width. Build a normal `NSMenu` containing the hosted detail view, then standard “View original post” and provider tracker items. Represent actions with `URL` objects and open them through `NSWorkspace.shared.open` after a final HTTPS/host check.
 
-- [ ] **Step 4: Place the row on provider and overview surfaces**
+- [x] **Step 4: Place the row on provider and overview surfaces**
 
 In `addMenuCardSections`, add a separator and `menuCardResetAnnouncement` immediately after the usage/header item and before storage/credits/cost. Attach the detail submenu.
 
@@ -637,7 +637,7 @@ In `OverviewMenuCardRowView`, render the compact announcement content below the 
 
 Add equivalent announcement content to the monolithic `UsageMenuCardView.body` path so non-sectioned provider cards do not silently lose the feature.
 
-- [ ] **Step 5: Run menu and presentation tests**
+- [x] **Step 5: Run menu and presentation tests**
 
 Run:
 
@@ -647,7 +647,7 @@ swift test --filter 'StatusMenuResetAnnouncementTests|ResetAnnouncementPresentat
 
 Expected: all selected tests pass and native section spacing remains unchanged outside the new row.
 
-- [ ] **Step 6: Commit menu UI**
+- [x] **Step 6: Commit menu UI**
 
 ```bash
 git add Sources/CodexBar/ResetAnnouncementMenuViews.swift Sources/CodexBar/StatusItemController+ResetAnnouncements.swift Sources/CodexBar/StatusItemController+Menu.swift Sources/CodexBar/StatusItemController+MenuTypes.swift Sources/CodexBar/StatusItemController+Actions.swift Tests/CodexBarTests/StatusMenuResetAnnouncementTests.swift
@@ -668,7 +668,7 @@ git commit -m "feat: show reset announcements in provider menus"
 - Consumes: `refreshResetAnnouncement(_:force:now:)` from Task 4.
 - Produces: stale-on-open community refresh without forcing quota refresh.
 
-- [ ] **Step 1: Write failing menu-open refresh tests**
+- [x] **Step 1: Write failing menu-open refresh tests**
 
 Add behavioral cases to the existing menu-open suite:
 
@@ -681,7 +681,7 @@ Add behavioral cases to the existing menu-open suite:
 
 Use the fake feed boundary and existing delayed-menu-refresh testing hook. Assert feed calls and resulting menu model snapshots, not the scheduling task itself.
 
-- [ ] **Step 2: Run menu-open tests and verify RED**
+- [x] **Step 2: Run menu-open tests and verify RED**
 
 Run:
 
@@ -691,17 +691,17 @@ swift test --filter StatusMenuOpenRefreshTests
 
 Expected: the new tests fail because menu open does not request announcement freshness.
 
-- [ ] **Step 3: Add non-blocking menu-open refresh**
+- [x] **Step 3: Add non-blocking menu-open refresh**
 
 Within the existing delayed menu-open task, derive displayed Codex/Claude providers and call their non-forced announcement refresh concurrently before the early return for an empty usage refresh plan. Do not add them to `MenuOpenRefreshPlan.providers`, because quota refresh and announcement refresh have different freshness rules.
 
 After a new snapshot publishes, rely on UsageStore observation and the existing open-menu invalidation path; do not rebuild synchronously inside `menuWillOpen`.
 
-- [ ] **Step 4: Document the final behavior**
+- [x] **Step 4: Document the final behavior**
 
 In `docs/ui.md`, add a Reset announcements subsection describing the distinct community row, event kinds, detail links, and explicit separation from account reset countdowns. In `docs/refresh-loop.md`, document the five-minute attempt gate, menu-open behavior, last-known-good cache, independent failure handling, and Low Power Mode/manual-refresh semantics.
 
-- [ ] **Step 5: Run focused regression suites**
+- [x] **Step 5: Run focused regression suites**
 
 Run:
 
@@ -711,7 +711,7 @@ swift test --filter 'ResetAnnouncement|StatusMenuOpenRefreshTests|CloudSyncSetti
 
 Expected: all selected suites pass.
 
-- [ ] **Step 6: Run formatting, lint, build, and full tests**
+- [x] **Step 6: Run formatting, lint, build, and full tests**
 
 Run in order:
 
@@ -723,7 +723,7 @@ make test
 
 If the default `.build/build.db` repeats the previously observed disk I/O failure, move only that generated database aside, rerun with a new repository-local scratch path, and record both commands and outcomes. Do not treat a discovery/cache I/O error as a passing test run.
 
-- [ ] **Step 7: Verify the packaged app build without provider probes**
+- [x] **Step 7: Verify the packaged app build without provider probes**
 
 Package the already-tested executable while explicitly skipping the packaged launch smoke test:
 

@@ -349,6 +349,7 @@ extension UsageMenuCardView.Model {
             self.openAIAPIUsage == nil &&
             self.inlineUsageDashboard == nil &&
             self.creditsRemaining == nil &&
+            self.resetAnnouncement == nil &&
             self.providerCost == nil &&
             self.tokenUsage == nil &&
             self.placeholder == nil
@@ -379,6 +380,7 @@ extension UsageMenuCardView.Model {
         !self.metrics.isEmpty ||
             self.creditsText != nil ||
             self.codexResetCredits != nil ||
+            self.resetAnnouncement != nil ||
             self.providerCost != nil ||
             self.tokenUsage != nil
     }

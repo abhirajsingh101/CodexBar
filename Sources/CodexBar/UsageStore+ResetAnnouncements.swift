@@ -7,6 +7,43 @@ struct ResetAnnouncementRefreshEntry {
 }
 
 extension UsageStore {
+    static func resolveResetAnnouncementDependencies(
+        fetcher: (any ResetAnnouncementFetching)?,
+        cacheStore: ResetAnnouncementCacheStore?,
+        startupBehavior: StartupBehavior) -> (
+        fetcher: any ResetAnnouncementFetching,
+        cacheStore: ResetAnnouncementCacheStore)
+    {
+        let resolvedFetcher: any ResetAnnouncementFetching
+        let resolvedCacheStore: ResetAnnouncementCacheStore
+
+        if let fetcher {
+            resolvedFetcher = fetcher
+        } else {
+            switch startupBehavior {
+            case .testing:
+                resolvedFetcher = TestingDisabledResetAnnouncementFetcher()
+            case .automatic, .full:
+                resolvedFetcher = ResetAnnouncementFetcher()
+            }
+        }
+
+        if let cacheStore {
+            resolvedCacheStore = cacheStore
+        } else {
+            switch startupBehavior {
+            case .testing:
+                let isolatedURL = FileManager.default.temporaryDirectory
+                    .appendingPathComponent("CodexBar-reset-announcements-disabled-\(UUID().uuidString).json")
+                resolvedCacheStore = ResetAnnouncementCacheStore(fileURL: isolatedURL)
+            case .automatic, .full:
+                resolvedCacheStore = ResetAnnouncementCacheStore()
+            }
+        }
+
+        return (resolvedFetcher, resolvedCacheStore)
+    }
+
     nonisolated static func resetAnnouncementRefreshIsDue(lastAttempt: Date?, now: Date) -> Bool {
         guard let lastAttempt else { return true }
         return now.timeIntervalSince(lastAttempt) >= 5 * 60 || now < lastAttempt
@@ -88,5 +125,11 @@ extension UsageStore {
                 "operation": "\(operation)",
                 "errorType": "\(String(reflecting: type(of: error)))",
             ])
+    }
+}
+
+private struct TestingDisabledResetAnnouncementFetcher: ResetAnnouncementFetching {
+    func fetch(provider _: UsageProvider, now _: Date) async throws -> ResetAnnouncementSnapshot {
+        throw CancellationError()
     }
 }
