@@ -34,6 +34,8 @@ verify_packaged_app_integrity() {
 
 CONF=${1:-release}
 ALLOW_LLDB=${CODEXBAR_ALLOW_LLDB:-0}
+SKIP_SWIFT_BUILD=${CODEXBAR_SKIP_SWIFT_BUILD:-0}
+SKIP_WIDGET_BUILD=${CODEXBAR_SKIP_WIDGET_BUILD:-0}
 SIGNING_MODE=
 resolve_package_signing_mode
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
@@ -43,6 +45,20 @@ case "$LOWER_CONF" in
   debug|release) ;;
   *)
     echo "ERROR: Unsupported build configuration: $CONF (expected debug or release)" >&2
+    exit 1
+    ;;
+esac
+case "$SKIP_SWIFT_BUILD" in
+  0|1) ;;
+  *)
+    echo "ERROR: Unsupported CODEXBAR_SKIP_SWIFT_BUILD: $SKIP_SWIFT_BUILD (expected 0 or 1)" >&2
+    exit 1
+    ;;
+esac
+case "$SKIP_WIDGET_BUILD" in
+  0|1) ;;
+  *)
+    echo "ERROR: Unsupported CODEXBAR_SKIP_WIDGET_BUILD: $SKIP_WIDGET_BUILD (expected 0 or 1)" >&2
     exit 1
     ;;
 esac
@@ -143,6 +159,10 @@ PY
 
 KEYBOARD_SHORTCUTS_UTIL="$ROOT/.build/checkouts/KeyboardShortcuts/Sources/KeyboardShortcuts/Utilities.swift"
 if [[ ! -f "$KEYBOARD_SHORTCUTS_UTIL" ]]; then
+  if [[ "$SKIP_SWIFT_BUILD" == "1" ]]; then
+    echo "ERROR: CODEXBAR_SKIP_SWIFT_BUILD requires resolved SwiftPM checkouts." >&2
+    exit 1
+  fi
   swift build -c "$CONF" --arch "${ARCH_LIST[0]}"
 fi
 patch_keyboard_shortcuts
@@ -198,7 +218,9 @@ stage_build_products() {
 }
 
 for ARCH in "${ARCH_LIST[@]}"; do
-  swift build -c "$CONF" --arch "$ARCH"
+  if [[ "$SKIP_SWIFT_BUILD" != "1" ]]; then
+    swift build -c "$CONF" --arch "$ARCH"
+  fi
   stage_build_products "$ARCH"
 done
 
@@ -434,9 +456,20 @@ build_widget_extension() {
     xcode_conf="Debug"
   fi
 
+  local derived_dir="$ROOT/.build/xcode-widget-extension-${LOWER_CONF}"
+  local appex="$derived_dir/Build/Products/${xcode_conf}/CodexBarWidget.appex"
+  if [[ "$SKIP_WIDGET_BUILD" == "1" ]]; then
+    if [[ ! -f "$appex/Contents/MacOS/CodexBarWidget" ]]; then
+      echo "ERROR: CODEXBAR_SKIP_WIDGET_BUILD requires an existing widget at ${appex}" >&2
+      exit 1
+    fi
+    echo "Reusing existing CodexBarWidget extension (${xcode_conf})." >&2
+    echo "$appex"
+    return
+  fi
+
   ensure_widget_extension_project
 
-  local derived_dir="$ROOT/.build/xcode-widget-extension-${LOWER_CONF}"
   local project_dir="$ROOT/WidgetExtension/CodexBarWidgetExtension.xcodeproj"
   local build_log="$derived_dir/xcodebuild.log"
   local timeout_seconds="${CODEXBAR_WIDGET_EXTENSION_TIMEOUT_SECONDS:-900}"
@@ -485,7 +518,6 @@ build_widget_extension() {
     exit 1
   fi
 
-  local appex="$derived_dir/Build/Products/${xcode_conf}/CodexBarWidget.appex"
   if [[ ! -f "$appex/Contents/MacOS/CodexBarWidget" ]]; then
     echo "ERROR: Missing Xcode-built CodexBarWidget.appex at ${appex}" >&2
     exit 1
