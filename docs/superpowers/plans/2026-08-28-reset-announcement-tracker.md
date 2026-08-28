@@ -733,14 +733,14 @@ CODEXBAR_SKIP_LAUNCH_SMOKE=1 ./Scripts/package_app.sh debug
 
 Expected: `CodexBar.app` is produced successfully. Do not launch it during verification, sign into browsers, import cookies, or run live provider probes; the focused menu tests already exercise regular/watch/banked/provisional/policy fixture states.
 
-- [ ] **Step 8: Commit docs and menu-open integration**
+- [x] **Step 8: Commit docs and menu-open integration**
 
 ```bash
 git add Sources/CodexBar/StatusItemController+Menu.swift Tests/CodexBarTests/StatusMenuOpenRefreshTests.swift docs/ui.md docs/refresh-loop.md
 git commit -m "feat: refresh announcements when menus open"
 ```
 
-- [ ] **Step 9: Final review and branch state**
+- [x] **Step 9: Final review and branch state**
 
 Run:
 
