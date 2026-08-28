@@ -15,7 +15,7 @@ The first release supports:
 - Codex reset data from `https://codex-resets.com/api/v1/status`.
 - Claude data from `https://claude-resets.com/api/resets`.
 - Codex regular resets, banked reset credits, and unexpired active-watch signals.
-- Claude completed resets and usage-limit policy changes.
+- Claude completed resets, provisional reset signals, and usage-limit policy changes.
 - A compact announcement row in Codex and Claude provider menus.
 - A detail submenu with the announcement summary, freshness, original X post, and community tracker link.
 - A General setting named “Track reset announcements,” enabled by default.
@@ -31,6 +31,7 @@ Global announcements and personal quota resets are different concepts:
 - Announcement events are provider-wide community observations. They never modify snapshots, quota percentages, reset dates, reset celebrations, warning state, or banked-credit balances.
 - Every announcement surface says “Community tracker” and links to the original source when a validated source URL is available.
 - A Codex active watch is displayed as an incoming signal only while its `expires_at` is in the future. It is never presented as a completed reset.
+- A Claude event listed in `meta.provisionalEventIds` is labeled “Possible reset” until the feed promotes it; it is never presented as curated or confirmed.
 - A Claude policy event is labeled as a limit change, not a reset.
 
 ## Data Sources and Trust Boundary
@@ -62,10 +63,17 @@ enum ResetAnnouncementKind: String, Codable, Sendable {
     case policyChange
 }
 
+enum ResetAnnouncementVerification: String, Codable, Sendable {
+    case curated
+    case upstream
+    case provisional
+}
+
 struct ResetAnnouncement: Codable, Equatable, Sendable, Identifiable {
     let id: String
     let provider: UsageProvider
     let kind: ResetAnnouncementKind
+    let verification: ResetAnnouncementVerification
     let announcedAt: Date
     let expiresAt: Date?
     let scope: String?
@@ -87,10 +95,11 @@ struct ResetAnnouncementSnapshot: Codable, Equatable, Sendable {
 Selection rules are deterministic:
 
 1. An unexpired Codex active watch is featured.
-2. Otherwise the newest completed reset or policy event is featured.
-3. Claude events are sorted by decoded date rather than trusting payload order.
-4. Expired watches are ignored.
-5. Malformed individual Claude events are skipped; the snapshot is accepted only when at least one valid display event remains.
+2. Otherwise a newest Claude provisional reset signal is featured and explicitly labeled unverified.
+3. Otherwise the newest completed reset or policy event is featured.
+4. Claude events are sorted by decoded date rather than trusting payload order.
+5. Expired watches are ignored.
+6. Malformed individual Claude events are skipped; the snapshot is accepted only when at least one valid display event remains.
 
 ## Refresh and State Flow
 
@@ -133,7 +142,7 @@ The existing provider usage card remains unchanged. A separate hosted row appear
 The compact row contains:
 
 - A symbol reflecting the kind: reset, banked credit, incoming watch, or policy change.
-- A short kind label such as “Global reset,” “Banked reset,” “Reset watch,” or “Limit change.”
+- A short kind label such as “Global reset,” “Banked reset,” “Reset watch,” “Possible reset,” or “Limit change.”
 - Relative time or active-watch forecast text.
 - One truncated summary line.
 - A subtle “Community tracker” source label.
@@ -176,7 +185,7 @@ Tests use fixtures and `ProviderHTTPTransport` stubs only; they never probe live
 Required coverage:
 
 - Codex parser: regular reset, banked reset, active watch, expired watch, wrong API version, oversized payload, invalid source account, and malformed dates.
-- Claude parser: completed reset, policy event, sorting, wrong account, invalid source URL, malformed individual event, and no valid events.
+- Claude parser: completed reset, provisional reset, policy event, sorting, wrong account, invalid source URL, malformed individual event, and no valid events.
 - Normalization: whitespace cleanup, summary bound, watch priority, and latest-event selection.
 - Cache: round trip, provider-isolated update, corrupt envelope, unsupported version, and seven-day display expiry.
 - Refresh policy: five-minute TTL, force bypass, coalescing, independent provider failures, cancellation, and last-known-good preservation.
